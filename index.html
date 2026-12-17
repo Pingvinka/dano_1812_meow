@@ -1,0 +1,1155 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DANO — шпаргалка по статистике, визуализации и моделям</title>
+<style>
+  :root{
+    --bg:#0f172a; --card:#1e293b; --card2:#273449; --text:#e2e8f0;
+    --muted:#94a3b8; --accent:#38bdf8; --accent2:#a78bfa;
+    --ok:#34d399; --warn:#fbbf24; --bad:#f87171; --code:#0b1220;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    background:var(--bg); color:var(--text); line-height:1.55; font-size:15px;
+  }
+  header{
+    padding:28px 20px 18px; text-align:center;
+    background:linear-gradient(135deg,#1e293b,#0f172a);
+    border-bottom:1px solid #334155;
+  }
+  header h1{margin:0 0 6px; font-size:26px; letter-spacing:.3px}
+  header p{margin:0; color:var(--muted); font-size:14px}
+  nav{
+    position:sticky; top:0; z-index:10; background:#0f172aee; backdrop-filter:blur(6px);
+    border-bottom:1px solid #334155; padding:10px 16px; display:flex; flex-wrap:wrap; gap:8px; justify-content:center;
+  }
+  nav a{
+    color:var(--muted); text-decoration:none; font-size:13px; padding:4px 10px;
+    border:1px solid #334155; border-radius:999px; transition:.2s;
+  }
+  nav a:hover{color:var(--text); border-color:var(--accent); background:#1e293b}
+  main{max-width:1100px; margin:0 auto; padding:20px 16px 60px}
+  .test{
+    background:var(--card); border:1px solid #334155; border-radius:14px;
+    padding:18px 20px; margin-bottom:22px; box-shadow:0 2px 10px #00000033;
+  }
+  .test h2{
+    margin:0 0 4px; font-size:19px; color:var(--accent);
+    display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+  }
+  .test h2 .tag{
+    font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.5px;
+    padding:2px 8px; border-radius:999px; background:#0ea5e922; color:var(--accent);
+    border:1px solid #0ea5e955;
+  }
+  .test .sub{color:var(--muted); font-size:13px; margin:0 0 12px}
+  .grid{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+  @media(max-width:760px){.grid{grid-template-columns:1fr}}
+  .block{
+    background:var(--card2); border:1px solid #334155; border-radius:10px; padding:12px 14px;
+  }
+  .block h3{
+    margin:0 0 8px; font-size:13px; text-transform:uppercase; letter-spacing:.5px;
+    color:var(--accent2);
+  }
+  .block ul{margin:0; padding-left:18px; font-size:13.5px}
+  .block li{margin:4px 0}
+  .block li b{color:var(--text)}
+  pre{
+    background:var(--code); border:1px solid #334155; border-radius:10px;
+    padding:12px 14px; overflow-x:auto; margin:10px 0 0;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:12.5px; line-height:1.5;
+  }
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  pre .c{color:#64748b}
+  pre .k{color:#c084fc}
+  pre .s{color:#34d399}
+  pre .f{color:#38bdf8}
+  pre .n{color:#fbbf24}
+  .note{
+    font-size:12.5px; color:var(--muted); margin-top:8px;
+    border-left:3px solid var(--accent); padding-left:10px;
+  }
+  .decision{
+    background:var(--card); border:1px solid #334155; border-radius:14px;
+    padding:18px 20px; margin-bottom:22px;
+  }
+  .decision h2{margin:0 0 10px; font-size:18px; color:var(--accent)}
+  table{width:100%; border-collapse:collapse; font-size:13.5px; margin-top:8px}
+  th,td{border:1px solid #334155; padding:7px 9px; text-align:left; vertical-align:top}
+  th{background:#0f172a; color:var(--accent); font-weight:600}
+  tr:nth-child(even) td{background:#1a2536}
+  .flow{display:flex; flex-wrap:wrap; gap:8px; margin-top:10px}
+  .flow .step{
+    background:var(--card2); border:1px solid #334155; border-radius:8px;
+    padding:8px 12px; font-size:13px;
+  }
+  .flow .step b{color:var(--accent)}
+  footer{text-align:center; color:var(--muted); font-size:12.5px; padding:20px}
+  .badge{display:inline-block; font-size:11px; padding:1px 7px; border-radius:999px; margin-right:4px}
+  .b-req{background:#f8717122; color:var(--bad); border:1px solid #f8717155}
+  .b-opt{background:#34d39922; color:var(--ok); border:1px solid #34d39955}
+  .b-alt{background:#fbbf2422; color:var(--warn); border:1px solid #fbbf2455}
+  .svg-wrap{
+    background:#0b1220; border:1px solid #334155; border-radius:10px;
+    padding:8px; margin-top:10px; display:flex; justify-content:center;
+  }
+  .svg-wrap svg{max-width:100%; height:auto}
+  .two-col{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+  @media(max-width:760px){.two-col{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>DANO — шпаргалка по статистике, визуализации и моделям</h1>
+  <p>Условия применения, код <code>scipy.stats</code> / <code>statsmodels</code> / <code>sklearn</code>, интерпретация</p>
+</header>
+
+<nav>
+  <a href="#decision">Как выбрать тест</a>
+  <a href="#pearson">Корреляция Пирсона</a>
+  <a href="#spearman">Корреляция Спирмена</a>
+  <a href="#ttest1">t-тест одной выборки</a>
+  <a href="#ttestind">t-тест независимых выборок</a>
+  <a href="#welch">Тест Уэлча</a>
+  <a href="#ttestrel">Парный t-тест</a>
+  <a href="#chi2">Хи-квадрат</a>
+  <a href="#normaltest">Проверка нормальности</a>
+  <a href="#shapiro">Шапиро–Уилк</a>
+  <a href="#mannwhitney">Манн–Уитни</a>
+  <a href="#wilcoxon">Уилкоксон</a>
+  <a href="#anova">ANOVA</a>
+  <a href="#ks">Колмогоров–Смирнов</a>
+  <a href="#fisher">Точный тест Фишера</a>
+  <a href="#pvalue">P-value</a>
+  <a href="#viz">Визуализация</a>
+  <a href="#models">Модели (регрессия)</a>
+</nav>
+
+<main>
+
+  <!-- ============ DECISION ============ -->
+  <section class="decision" id="decision">
+    <h2>Какой тест выбрать</h2>
+    <div class="flow">
+      <div class="step"><b>1.</b> Что за данные?<br>числовые / категориальные</div>
+      <div class="step"><b>2.</b> Сколько групп?<br>1 / 2 / 3+</div>
+      <div class="step"><b>3.</b> Независимые или парные?</div>
+      <div class="step"><b>4.</b> Нормальность?<br>да → параметрический, нет → непараметрический</div>
+    </div>
+    <table>
+      <tr><th>Задача</th><th>Тест</th><th>Функция</th></tr>
+      <tr><td>Связь двух числовых, нормальные</td><td>Пирсон</td><td><code>stats.pearsonr(x,y)</code></td></tr>
+      <tr><td>Связь двух числовых, не нормальные / выбросы</td><td>Спирмен</td><td><code>stats.spearmanr(x,y)</code></td></tr>
+      <tr><td>Среднее одной выборки vs эталон</td><td>t-тест одной выборки</td><td><code>stats.ttest_1samp(a, mu)</code></td></tr>
+      <tr><td>Средние двух независимых групп, равные дисперсии</td><td>t-тест независимых выборок</td><td><code>stats.ttest_ind(a,b)</code></td></tr>
+      <tr><td>Средние двух независимых групп, разные дисперсии</td><td>Тест Уэлча</td><td><code>stats.ttest_ind(a,b, equal_var=False)</code></td></tr>
+      <tr><td>Средние двух парных групп (до/после)</td><td>Парный t-тест</td><td><code>stats.ttest_rel(a,b)</code></td></tr>
+      <tr><td>Средние 3+ независимых групп</td><td>ANOVA</td><td><code>stats.f_oneway(g1,g2,g3)</code></td></tr>
+      <tr><td>Связь двух категориальных</td><td>Хи-квадрат</td><td><code>stats.chi2_contingency(table)</code></td></tr>
+      <tr><td>Связь в таблице 2×2 с малыми частотами</td><td>Точный тест Фишера</td><td><code>stats.fisher_exact(table)</code></td></tr>
+      <tr><td>Две группы, не нормальные</td><td>Манн–Уитни</td><td><code>stats.mannwhitneyu(a,b)</code></td></tr>
+      <tr><td>Парные, не нормальные</td><td>Уилкоксон</td><td><code>stats.wilcoxon(a,b)</code></td></tr>
+      <tr><td>Совпадают ли распределения</td><td>Колмогоров–Смирнов</td><td><code>stats.ks_2samp(a,b)</code></td></tr>
+      <tr><td>Проверка нормальности (n &gt; 20)</td><td>D'Agostino</td><td><code>stats.normaltest(x)</code></td></tr>
+      <tr><td>Проверка нормальности (малые n)</td><td>Шапиро–Уилк</td><td><code>stats.shapiro(x)</code></td></tr>
+    </table>
+  </section>
+
+  <!-- ============ PEARSON ============ -->
+  <section class="test" id="pearson">
+    <h2>Корреляция Пирсона <span class="tag">pearsonr</span></h2>
+    <p class="sub">Линейная связь двух числовых переменных. H₀: ρ = 0.</p>
+    <div class="grid">
+      <div class="block">
+        <h3>Условия</h3>
+        <ul>
+          <li><span class="badge b-req">обязательно</span> обе переменные <b>числовые</b>, непрерывные.</li>
+          <li><span class="badge b-req">обязательно</span> связь <b>линейная</b>.</li>
+          <li><span class="badge b-opt">желательно</span> нормальность, нет сильных выбросов.</li>
+          <li><span class="badge b-opt">желательно</span> гомоскедастичность.</li>
+          <li><span class="badge b-alt">альтернатива</span> при выбросах/нелинейности — Спирмен.</li>
+        </ul>
+      </div>
+      <div class="block">
+        <h3>Интерпретация</h3>
+        <ul>
+          <li><code>r</code> ∈ [−1; 1]: сила и знак линейной связи.</li>
+          <li>|r| &lt; 0.3 — слабая, 0.3–0.7 — средняя, &gt; 0.7 — сильная.</li>
+          <li><code>p</code> — значимость отличия от нуля.</li>
+          <li>Корреляция ≠ причинность.</li>
+        </ul>
+      </div>
+    </div>
+    <pre><span class="k">from</span> scipy <span class="k">import</span> stats
+
+r, p = stats.<span class="f">pearsonr</span>(df[<span class="s">'income'</span>], df[<span class="s">'cc_nfm'</span>])
+<span class="f">print</span>(<span class="s">f"r={r:.3f}, p={p:.4f}"</span>)
+
+<span class="k">for</span> name, sub <span class="k">in</span> [(<span class="s">'муж'</span>, df[df.gender==<span class="n">1</span>]), (<span class="s">'жен'</span>, df[df.gender==<span class="n">2</span>])]:
+    r, p = stats.<span class="f">pearsonr</span>(sub[<span class="s">'income'</span>], sub[<span class="s">'cc_nfm'</span>])
+    <span class="f">print</span>(name, <span class="f">round</span>(r,<span class="n">3</span>), <span class="f">round</span>(p,<span class="n">4</span>))</pre>
+  </section>
+
+  <!-- ============ SPEARMAN ============ -->
+  <section class="test" id="spearman">
+    <h2>Корреляция Спирмена <span class="tag">spearmanr</span></h2>
+    <p class="sub">Монотонная (не обязательно линейная) связь. Ранговая корреляция. H₀: ρ = 0.</p>
+    <div class="grid">
+      <div class="block">
+        <h3>Условия</h3>
+        <ul>
+          <li><span class="badge b-req">обязательно</span> переменные хотя бы <b>порядковые</b>.</li>
+          <li><span class="badge b-opt">желательно</span> монотонная зависимость.</li>
+          <li><b>Нормальность не требуется.</b></li>
+          <li>Устойчив к выбросам.</li>
+          <li><span class="badge b-alt">альтернатива</span> Пирсону при «грязных» данных.</li>
+        </ul>
+      </div>
+      <div class="block">
+        <h3>Интерпретация</h3>
+        <ul>
+          <li><code>rho</code> ∈ [−1; 1] — сила монотонной связи.</li>
+          <li>Расхождение с Пирсоном → выбросы или нелинейность.</li>
+          <li>Кендалл <code>kendalltau</code> — более консервативная альтернатива.</li>
+        </ul>
+      </div>
+    </div>
+    <pre>rho, p = stats.<span class="f">spearmanr</span>(df[<span class="s">'x'</span>], df[<span class="s">'y'</span>])
+tau, p2 = stats.<span class="f">kendalltau</span>(df[<span class="s">'x'</span>], df[<span class="s">'y'</span>])</pre>
+  </section>
+
+  <!-- ============ TTEST 1 SAMP ============ -->
+  <section class="test" id="ttest1">
+    <h2>t-тест одной выборки <span class="tag">ttest_1samp</span></h2>
+    <p class="sub">Среднее выборки vs известное эталонное значение μ₀. H₀: μ = μ₀.</p>
+    <div class="grid">
+      <div class="block">
+        <h3>Условия</h3>
+        <ul>
+          <li><span class="badge b-req">обязательно</span> <b>нормальность</b> выборки (или n &gt; 30 — ЦПТ).</li>
+          <li><span class="badge b-req">обязательно</span> наблюдения <b>независимы</b>.</li>
+          <li><span class="badge b-opt">желательно</span> нет экстремальных выбросов.</li>
+          <li><span class="badge b-alt">альтернатива</span> при n &lt; 30 и ненормальности — <code>wilcoxon</code>.</li>
+        </ul>
+      </div>
+      <div class="block">
+        <h3>Односторонний vs двусторонний</h3>
+        <ul>
+          <li>По умолчанию <code>alternative='two-sided'</code> — H₁: μ ≠ μ₀.</li>
+          <li><code>alternative='greater'</code> — H₁: μ &gt; μ₀.</li>
+          <li><code>alternative='less'</code> — H₁: μ &lt; μ₀.</li>
+          <li>Односторонний выбирать <b>до</b> просмотра данных.</li>
+        </ul>
+      </div>
+    </div>
+    <pre>t, p = stats.<span class="f">ttest_1samp</span>(a, popmean=<span class="n">0.5</span>)                      <span class="c"># двусторонний</span>
+t, p = stats.<span class="f">ttest_1samp</span>(a, popmean=<span class="n">0.5</span>, alternative=<span class="s">'greater'</span>) <span class="c"># односторонний</span>
+t, p = stats.<span class="f">ttest_1samp</span>(sub, popmean=<span class="n">50000</span>)</pre>
+    <div class="note">t = (mean − μ₀) / SE. При n &gt; 30 t-распределение близко к нормальному — ЦПТ спасает при небольшой ненормальности.</div>
+  </section>
+
+  <!-- ============ TTEST IND ============ -->
+  <section class="test" id="ttestind">
+    <h2>t-тест двух независимых выборок <span class="tag">ttest_ind</span></h2>
+    <p class="sub">Сравнение средних двух независимых групп. H₀: μ₁ = μ₂.</p>
+    <div class="grid">
+      <div class="block">
+        <h3>Условия</h3>
+        <ul>
+          <li><span class="badge b-req">обязательно</span> <b>нормальность</b> в каждой группе (или n &gt; 30).</li>
+          <li><span class="badge b-req">обязательно</span> группы <b>независимы</b>.</li>
+          <li><span class="badge b-req">обязательно</span> <b>равенство дисперсий</b> (если <code>equal_var=True</code>).</li>
+          <li><span class="badge b-opt">желательно</span> <code>equal_var=False</code> (Welch) — безопаснее.</li>
+          <li><span class="badge b-alt">альтернатива</span> ненормальные → <code>mannwhitneyu</code>.</li>
+        </ul>
+      </div>
+      <div class="block">
+        <h3>Интерпретация</h3>
+        <ul>
+          <li><code>t</code> — на сколько SE различаются средние.</li>
+          <li><code>p &lt; 0.05</code> → средние значимо различаются.</li>
+          <li>Проверка равенства дисперсий: <code>stats.levene(a,b)</code>.</li>
+          <li>Смотрите также разность средних и ДИ.</li>
+        </ul>
+      </div>
+    </div>
+    <pre><span class="c"># классический (равные дисперсии)</span>
+t, p = stats.<span class="f">ttest_ind</span>(a, b, equal_var=<span class="k">True</span>)
+
+<span class="c"># Welch (не предполагает равных дисперсий) — рекомендуется по умолчанию</span>
+t, p = stats.<span class="f">ttest_ind</span>(a, b, equal_var=<span class="k">False</span>)
+
+<span class="c"># проверка равенства дисперсий</span>
+lev_stat, lev_p = stats.<span class="f">levene</span>(a, b)  <span class="c"># p &gt; 0.05 → дисперсии равны</span>
+
+m = df[df.gender==<span class="n">1</span>][<span class="s">'wage'</span>]; f = df[df.gender==<span class="n">2</span>][<span class="s">'wage'</span>]
+t, p = stats.<span class="f">ttest_ind</span>(m, f, equal_var=<span class="k">False</span>)</pre>
+  </section>
+
+  <!-- ============ WELCH ============ -->
+  <section class="test" id="welch">
+    <h2>Тест Уэлча (Welch's t-test) <span class="tag">ttest_ind(equal_var=False)</span></h2>
+    <p class="sub">Сравнение средних двух независимых групп <b>без предположения о равенстве дисперсий</b>. H₀: μ₁ = μ₂.</p>
+    <div class="grid">
+      <div class="block">
+        <h3>Условия</h3>
+        <ul>
+          <li><span class="badge b-req">обязательно</span> <b>нормальность</b> в каждой группе (или n &gt; 30).</li>
+          <li><span class="badge b-req">обязательно</span> группы <b>независимы</b>.</li>
+          <li><b>Равенство дисперсий НЕ требуется</b>.</li>
+          <li><span class="badge b-opt">желательно</span> использовать по умолчанию вместо классического t-теста.</li>
+          <li><span class="badge b-alt">альтернатива</span> ненормальные → <code>mannwhitneyu</code>.</li>
+        </ul>
+      </div>
+      <div class="block">
+        <h3>Интерпретация</h3>
+        <ul>
+          <li>Отдельной функции нет: это <code>ttest_ind(..., equal_var=False)</code>.</li>
+          <li>Степени свободы — по формуле Уэлча–Саттертуэйта (дробные).</li>
+          <li>Менее мощный при равных дисперсиях, но устойчив при разных.</li>
+          <li><code>p &lt; 0.05</code> → средние значимо различаются.</li>
+        </ul>
+      </div>
+    </div>
+    <pre>t, p = stats.<span class="f">ttest_ind</span>(a, b, equal_var=<span class="k">False</span>)
+
+<span class="c"># односторонний: mean(a) > mean(b)</span>
+t, p = stats.<span class="f">ttest_ind</span>(a, b, equal_var=<span class="k">False</span>, alternative=<span class="s">'greater'</span>)
+
+<span class="c"># сравнение: классический vs Welch</span>
+<span class="f">print</span>(stats.<span class="f">ttest_ind</span>(a, b, equal_var=<span class="k">True</span>))   <span class="c"># Student</span>
+<span class="f">print</span>(stats.<span class="f">ttest_ind</span>(a, b, equal_var=<span class="k">False</span>))  <span class="c"># Welch</span></pre>
+    <div class="note">Правило: если <code>levene(a,b).pvalue &lt; 0.05</code> — дисперсии разные, обязательно Welch. Если сомневаетесь — берите Welch: он почти не проигрывает при равных дисперсиях.</div>
+  </section>
+
+  <!-- ============ TTEST REL ============ -->
+  <section class="test" id="ttestrel">
+    <h2>Парный t-тест <span class="tag">ttest_rel</span></h2>
+    <p class="sub">Сравнение средних двух <b>парных</b> измерений (до/после). H₀: μ_diff = 0.</p>
+    <div class="grid">
+      <div class="block">
+        <h3>Условия</h3>
+        <ul>
+          <li><span class="badge b-req">обязательно</span> пары <b>связаны</b> (один индивид дважды).</li>
+          <li><span class="badge b-req">обязательно</span> <b>нормальность разностей</b> d = a − b.</li>
+          <li><span class="badge b-opt">желательно</span> n пар ≥ 30 или нормальные разности.</li>
+          <li><span class="badge b-alt">альтернатива</span> ненормальные разности → <code>wilcoxon(a,b)</code>.</li>
+        </ul>
+      </div>
+      <div class="block">
+        <h3>Интерпретация</h3>
+        <ul>
+          <li>Тест на среднюю разность, а не на средние по отдельности.</li>
+          <li>Мощнее независимого теста (убирает индивидуальные различия).</li>
+          <li>Длины a и b должны совпадать.</li>
+        </ul>
+      </div>
+    </div>
+    <pre>t, p = stats.<span class="f">ttest_rel</span>(before, after)
+t, p = stats.<span class="f">ttest_1samp</span>(before - after, popmean=<span class="n">0</span>)  <span class="c"># эквивалент</span>
+t, p = stats.<span class="f">ttest_rel</span>(after, before, alternative=<span class="s">'greater'</span>)</pre>
+  </section>
+
+  <!-- ============ CHI2 ============ -->
+  <section class="test" id="chi2">
+    <h2>Хи-квадрат <span class="tag">chi2_contingency</span></h2>
+    <p class="sub">Связь двух категориальных переменных. H₀: независимы.</p>
+    <div class="grid">
+      <div class="block">
+        <h3>Условия</h3>
+        <ul>
+          <li><span class="badge b-req">обязательно</span> обе переменные <b>категориальные</b>.</li>
+          <li><span class="badge b-req">обязательно</span> наблюдения независимы.</li>
+          <li><span class="badge b-req">обязательно</span> <b>ожидаемые частоты ≥ 5</b> в каждой ячейке.</li>
+          <li><span class="badge b-alt">альтернатива</span> малые частоты → <code>fisher_exact</code> (2×2).</li>
+        </ul>
+      </div>
+      <div class="block">
+        <h3>Интерпретация</h3>
+        <ul>
+          <li><code>chi2</code> — мера отклонения от независимости.</li>
+          <li><code>p &lt; 0.05</code> → связь есть.</li>
+          <li><code>expected</code> — ожидаемые частоты; проверяйте ≥ 5.</li>
+          <li>Сила: Cramér's V = √(χ²/(n·min(r−1,c−1))).</li>
+        </ul>
+      </div>
+    </div>
+    <pre>tab = pd.<span class="f">crosstab</span>(df[<span class="s">'gender'</span>], df[<span class="s">'educ'</span>])
+chi2, p, dof, expected = stats.<span class="f">chi2_contingency</span>(tab)
+<span class="f">print</span>(chi2, p, dof)
+<span class="f">print</span>((expected &lt; <span class="n">5</span>).<span class="f">sum</span>(), <span class="s">'ячеек с ожидаемой частотой &lt; 5'</span>)
+
+chi2, p = stats.<span class="f">chisquare</span>(observed, f_exp=expected)  <span class="c"># критерий согласия</span>
+
+n = tab.<span class="f">values.sum</span>()
+v = (chi2 / (n * (<span class="f">min</span>(tab.shape) - <span class="n">1</span>))) ** <span class="n">0.5</span>  <span class="c"># Cramér's V</span></pre>
+  </section>
+
+  <!-- ============ NORMALITY ============ -->
+  <section class="test" id="normaltest">
+    <h2>Проверка нормальности (D'Agostino) <span class="tag">normaltest</span></h2>
+    <p class="sub">H₀: данные из нормального распределения. Для n &gt; 20.</p>
+    <div class="grid">
+      <div class="block">
+        <h3>Условия</h3>
+        <ul>
+          <li><span class="badge b-req">обязательно</span> непрерывные числовые данные.</li>
+          <li><span class="badge b-req">обязательно</span> <b>n &gt; 20</b>.</li>
+          <li>Смотрит на асимметрию и эксцесс.</li>
+          <li>При больших n слишком чувствителен — смотрите QQ-plot.</li>
+        </ul>
+      </div>
+      <div class="block">
+        <h3>Интерпретация</h3>
+        <ul>
+          <li><code>p &gt; 0.05</code> → нет оснований отвергнуть нормальность.</li>
+          <li><code>p &lt; 0.05</code> → распределение не нормальное.</li>
+          <li>Визуально: <code>stats.probplot(x, plot=plt)</code>.</li>
+        </ul>
+      </div>
+    </div>
+    <pre>stat, p = stats.<span class="f">normaltest</span>(x)        <span class="c"># n &gt; 20</span>
+
+<span class="k">import</span> matplotlib.pyplot <span class="k">as</span> plt
+stats.<span class="f">probplot</span>(x, plot=plt); plt.<span class="f">show</span>()  <span class="c"># QQ-plot</span></pre>
+  </section>
+
+  <!-- ============ SHAPIRO ============ -->
+  <section class="test" id="shapiro">
+    <h2>Шапиро–Уилк <span class="tag">shapiro</span></h2>
+    <p class="sub">Проверка нормальности для малых выборок. H₀: данные из нормального распределения.</p>
+    <div class="grid">
+      <div class="block">
+        <h3>Условия</h3>
+        <ul>
+          <li><span class="badge b-req">обязательно</span> непрерывные числовые данные.</li>
+          <li><span class="badge b-req">обязательно</span> <b>малые выборки</b> (n &lt; 50 — идеально; до ~5000 допустимо).</li>
+          <li>Самая мощная проверка нормальности для малых n.</li>
+          <li><span class="badge b-alt">альтернатива</span> для n &gt; 20 — <code>normaltest</code>.</li>
+        </ul>
+      </div>
+      <div class="block">
+        <h3>Интерпретация</h3>
+        <ul>
+          <li><code>p &gt; 0.05</code> → нет оснований отвергнуть нормальность.</li>
+          <li><code>p &lt; 0.05</code> → распределение не нормальное.</li>
+          <li>Вместе с QQ-plot и гистограммой.</li>
+        </ul>
+      </div>
+    </div>
+    <pre>stat, p = stats.<span class="f">shapiro</span>(x)
+<span class="f">print</span>(<span class="s">f"W={stat:.3f}, p={p:.4f}"</span>)
+
+<span class="c"># перед t-тестом</span>
+<span class="k">if</span> stats.<span class="f">shapiro</span>(a).pvalue &gt; <span class="n">0.05</span> <span class="k">and</span> stats.<span class="f">shapiro</span>(b).pvalue &gt; <span class="n">0.05</span>:
+    t, p = stats.<span class="f">ttest_ind</span>(a, b, equal_var=<span class="k">False</span>)
+<span class="k">else</span>:
+    u, p = stats.<span class="f">mannwhitneyu</span>(a, b)</pre>
+  </section>
+
+  <!-- ============ MANN-WHITNEY ============ -->
+  <section class="test" id="mannwhitney">
+    <h2>Манн–Уитни <span class="tag">mannwhitneyu</span></h2>
+    <p class="sub">Непараметрическая замена независимого t-теста. H₀: распределения одинаковы (сдвиг).</p>
+    <div class="grid">
+      <div class="block">
+        <h3>Условия</h3>
+        <ul>
+          <li><span class="badge b-req">обязательно</span> две <b>независимые</b> группы.</li>
+          <li><span class="badge b-req">обязательно</span> переменная хотя бы <b>порядковая</b>.</li>
+          <li><b>Нормальность не требуется.</b></li>
+          <li><span class="badge b-opt">желательно</span> одинаковые формы распределений (тогда тест о сдвиге медиан).</li>
+        </ul>
+      </div>
+      <div class="block">
+        <h3>Интерпретация</h3>
+        <ul>
+          <li><code>p &lt; 0.05</code> → распределения значимо различаются.</li>
+          <li>Сравнивает медианы/ранги, а не средние.</li>
+          <li><code>alternative='two-sided'</code> по умолчанию.</li>
+        </ul>
+      </div>
+    </div>
+    <pre>u, p = stats.<span class="f">mannwhitneyu</span>(a, b, alternative=<span class="s">'two-sided'</span>)
+u, p = stats.<span class="f">mannwhitneyu</span>(a, b, alternative=<span class="s">'greater'</span>)  <span class="c"># a > b</span></pre>
+  </section>
+
+  <!-- ============ WILCOXON ============ -->
+  <section class="test" id="wilcoxon">
+    <h2>Уилкоксон <span class="tag">wilcoxon</span></h2>
+    <p class="sub">Непараметрическая замена парного t-теста. H₀: медиана разностей = 0.</p>
+    <div class="grid">
+      <div class="block">
+        <h3>Условия</h3>
+        <ul>
+          <li><span class="badge b-req">обязательно</span> <b>парные</b> наблюдения.</li>
+          <li><b>Нормальность не требуется.</b></li>
+          <li><span class="badge b-opt">желательно</span> разности симметричны.</li>
+          <li>Длины массивов равны.</li>
+        </ul>
+      </div>
+      <div class="block">
+        <h3>Интерпретация</h3>
+        <ul>
+          <li><code>p &lt; 0.05</code> → есть значимый сдвиг между «до» и «после».</li>
+          <li>Работает с рангами модулей разностей.</li>
+        </ul>
+      </div>
+    </div>
+    <pre>stat, p = stats.<span class="f">wilcoxon</span>(before, after)
+stat, p = stats.<span class="f">wilcoxon</span>(after, before, alternative=<span class="s">'greater'</span>)</pre>
+  </section>
+
+  <!-- ============ ANOVA ============ -->
+  <section class="test" id="anova">
+    <h2>ANOVA <span class="tag">f_oneway</span></h2>
+    <p class="sub">Сравнение средних 3+ независимых групп. H₀: все средние равны.</p>
+    <div class="grid">
+      <div class="block">
+        <h3>Условия</h3>
+        <ul>
+          <li><span class="badge b-req">обязательно</span> <b>нормальность</b> в каждой группе (или n &gt; 30).</li>
+          <li><span class="badge b-req">обязательно</span> группы <b>независимы</b>.</li>
+          <li><span class="badge b-req">обязательно</span> <b>равенство дисперсий</b> (проверка: <code>levene</code>).</li>
+          <li><span class="badge b-alt">альтернатива</span> ненормальные → <code>kruskal</code>.</li>
+        </ul>
+      </div>
+      <div class="block">
+        <h3>Интерпретация</h3>
+        <ul>
+          <li><code>p &lt; 0.05</code> → хотя бы одна группа отличается.</li>
+          <li>ANOVA не говорит, <b>какая</b> группа — нужен post-hoc.</li>
+          <li>F = межгрупповая дисперсия / внутригрупповая.</li>
+        </ul>
+      </div>
+    </div>
+    <pre>g1 = df[df.educ==<span class="n">1</span>][<span class="s">'wage'</span>]
+g2 = df[df.educ==<span class="n">2</span>][<span class="s">'wage'</span>]
+g3 = df[df.educ==<span class="n">3</span>][<span class="s">'wage'</span>]
+f, p = stats.<span class="f">f_oneway</span>(g1, g2, g3)
+
+h, p = stats.<span class="f">kruskal</span>(g1, g2, g3)  <span class="c"># непараметрическая альтернатива</span>
+
+<span class="k">from</span> itertools <span class="k">import</span> combinations
+<span class="k">for</span> (n1,a),(n2,b) <span class="k">in</span> combinations([(<span class="s">'g1'</span>,g1),(<span class="s">'g2'</span>,g2),(<span class="s">'g3'</span>,g3)], <span class="n">2</span>):
+    t, p = stats.<span class="f">ttest_ind</span>(a, b, equal_var=<span class="k">False</span>)
+    <span class="f">print</span>(n1, n2, <span class="f">round</span>(p*<span class="n">3</span>, <span class="n">4</span>))  <span class="c"># Bonferroni</span></pre>
+  </section>
+
+  <!-- ============ KS ============ -->
+  <section class="test" id="ks">
+    <h2>Колмогоров–Смирнов <span class="tag">ks_2samp</span></h2>
+    <p class="sub">Совпадают ли распределения двух выборок. H₀: распределения одинаковы.</p>
+    <div class="grid">
+      <div class="block">
+        <h3>Условия</h3>
+        <ul>
+          <li><span class="badge b-req">обязательно</span> непрерывные данные.</li>
+          <li><span class="badge b-req">обязательно</span> независимые выборки.</li>
+          <li>Чувствителен к <b>любым</b> различиям распределений.</li>
+          <li>Нормальность не требуется.</li>
+        </ul>
+      </div>
+      <div class="block">
+        <h3>Интерпретация</h3>
+        <ul>
+          <li><code>p &lt; 0.05</code> → распределения значимо различаются.</li>
+          <li><code>statistic</code> — максимальное расстояние между эмпирическими CDF.</li>
+          <li>Менее мощный, чем t-тест, если различие только в среднем.</li>
+        </ul>
+      </div>
+    </div>
+    <pre>stat, p = stats.<span class="f">ks_2samp</span>(a, b)
+<span class="f">print</span>(<span class="s">f"D={stat:.3f}, p={p:.4f}"</span>)
+
+stat, p = stats.<span class="f">kstest</span>(x, <span class="s">'norm'</span>)  <span class="c"># H0: x ~ N(0,1)</span></pre>
+  </section>
+
+  <!-- ============ FISHER ============ -->
+  <section class="test" id="fisher">
+    <h2>Точный тест Фишера <span class="tag">fisher_exact</span></h2>
+    <p class="sub">Связь двух бинарных переменных (таблица 2×2). H₀: независимы.</p>
+    <div class="grid">
+      <div class="block">
+        <h3>Условия</h3>
+        <ul>
+          <li><span class="badge b-req">обязательно</span> таблица <b>2×2</b>.</li>
+          <li><span class="badge b-req">обязательно</span> категориальные бинарные переменные.</li>
+          <li><b>Работает при малых частотах</b> (&lt; 5), где хи-квадрат ломается.</li>
+          <li>Точный, а не асимптотический.</li>
+        </ul>
+      </div>
+      <div class="block">
+        <h3>Интерпретация</h3>
+        <ul>
+          <li><code>oddsratio</code> — отношение шансов.</li>
+          <li><code>p &lt; 0.05</code> → переменные связаны.</li>
+          <li><code>alternative='two-sided'</code> по умолчанию.</li>
+        </ul>
+      </div>
+    </div>
+    <pre>tab = pd.<span class="f">crosstab</span>(df[<span class="s">'gender'</span>], df[<span class="s">'smoker'</span>])
+odds, p = stats.<span class="f">fisher_exact</span>(tab)
+<span class="f">print</span>(<span class="s">f"OR={odds:.2f}, p={p:.4f}"</span>)</pre>
+  </section>
+
+  <!-- ============ PVALUE ============ -->
+  <section class="decision" id="pvalue">
+    <h2>P-value — как читать и не ошибиться</h2>
+    <ul style="color:var(--muted); padding-left:20px">
+      <li><b>p-value</b> — вероятность увидеть такую (или более экстремальную) статистику <b>при условии, что H₀ верна</b>.</li>
+      <li><b>p &lt; α (0.05)</b> → отвергаем H₀, результат статистически значим.</li>
+      <li><b>p ≥ 0.05</b> → нет оснований отвергнуть H₀. Это <b>не</b> доказательство, что эффекта нет.</li>
+      <li>p-value — <b>не</b> вероятность того, что H₀ верна, и <b>не</b> размер эффекта.</li>
+      <li>Смотрите также: доверительный интервал, размер эффекта (r, d, V), график.</li>
+      <li>Множественные сравнения → поправка Бонферрони (p × m) или FDR (Benjamini-Hochberg).</li>
+      <li>При больших n даже крошечный эффект даёт p &lt; 0.05 — важна практическая значимость.</li>
+    </ul>
+    <table>
+      <tr><th>Ситуация</th><th>Что делать</th></tr>
+      <tr><td>p = 0.03, α = 0.05</td><td>Отвергаем H₀, связь значима</td></tr>
+      <tr><td>p = 0.20</td><td>Не отвергаем H₀; недостаточно данных</td></tr>
+      <tr><td>p = 0.0001, n = 100000, r = 0.02</td><td>Значимо, но эффект крошечный — практическая ценность сомнительна</td></tr>
+      <tr><td>10 тестов, один p = 0.04</td><td>С поправкой Бонферрони: 0.04 × 10 = 0.4 → не значимо</td></tr>
+    </table>
+  </section>
+
+  <!-- ============ VIZ ============ -->
+  <section class="decision" id="viz">
+    <h2>Визуализация данных</h2>
+    <p class="sub" style="color:var(--muted); font-size:13px; margin-top:0">
+      Сначала всегда смотрите на график, потом считайте тест. Импорт: <code>import matplotlib.pyplot as plt, seaborn as sns</code>.
+    </p>
+
+    <!-- Histogram -->
+    <div class="test" style="margin-bottom:16px">
+      <h2>Гистограмма <span class="tag">plt.hist / sns.histplot</span></h2>
+      <p class="sub">Распределение одной числовой переменной: форма, центр, асимметрия, выбросы.</p>
+      <pre>plt.<span class="f">figure</span>(figsize=(<span class="n">8</span>,<span class="n">4</span>))
+plt.<span class="f">hist</span>(df[<span class="s">'wage'</span>], bins=<span class="n">30</span>, edgecolor=<span class="s">'black'</span>)
+plt.<span class="f">xlabel</span>(<span class="s">'Зарплата'</span>); plt.<span class="f">ylabel</span>(<span class="s">'Частота'</span>)
+plt.<span class="f">title</span>(<span class="s">'Распределение зарплаты'</span>); plt.<span class="f">show</span>()
+
+<span class="c"># seaborn с KDE поверх</span>
+sns.<span class="f">histplot</span>(data=df, x=<span class="s">'wage'</span>, kde=<span class="k">True</span>)</pre>
+      <div class="svg-wrap">
+        <svg viewBox="0 0 320 120" width="320">
+          <rect x="40" y="10" width="260" height="90" fill="#0f172a" stroke="#334155"/>
+          <g fill="#38bdf8" opacity="0.8">
+            <rect x="48" y="78" width="14" height="22"/>
+            <rect x="64" y="55" width="14" height="45"/>
+            <rect x="80" y="35" width="14" height="65"/>
+            <rect x="96" y="25" width="14" height="75"/>
+            <rect x="112" y="30" width="14" height="70"/>
+            <rect x="128" y="45" width="14" height="55"/>
+            <rect x="144" y="60" width="14" height="40"/>
+            <rect x="160" y="72" width="14" height="28"/>
+            <rect x="176" y="82" width="14" height="18"/>
+            <rect x="192" y="88" width="14" height="12"/>
+            <rect x="208" y="92" width="14" height="8"/>
+            <rect x="224" y="94" width="14" height="6"/>
+          </g>
+          <line x1="40" y1="100" x2="300" y2="100" stroke="#94a3b8"/>
+          <text x="160" y="115" fill="#94a3b8" font-size="9" text-anchor="middle">wage</text>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Boxplot -->
+    <div class="test" style="margin-bottom:16px">
+      <h2>Боксплот <span class="tag">sns.boxplot</span></h2>
+      <p class="sub">Сравнение распределений по группам: медиана, квартили, выбросы.</p>
+      <pre>sns.<span class="f">boxplot</span>(data=df, x=<span class="s">'gender'</span>, y=<span class="s">'wage'</span>)
+plt.<span class="f">title</span>(<span class="s">'Зарплата по полу'</span>); plt.<span class="f">show</span>()
+
+<span class="c"># горизонтальный</span>
+sns.<span class="f">boxplot</span>(x=df[<span class="s">'wage'</span>], orient=<span class="s">'h'</span>)</pre>
+      <div class="svg-wrap">
+        <svg viewBox="0 0 320 120" width="320">
+          <rect x="10" y="10" width="300" height="100" fill="#0f172a" stroke="#334155"/>
+          <line x1="50" y1="40" x2="120" y2="40" stroke="#94a3b8"/>
+          <rect x="120" y="28" width="90" height="24" fill="#38bdf855" stroke="#38bdf8"/>
+          <line x1="165" y1="28" x2="165" y2="52" stroke="#e2e8f0" stroke-width="2"/>
+          <line x1="210" y1="40" x2="270" y2="40" stroke="#94a3b8"/>
+          <circle cx="280" cy="40" r="3" fill="#f87171"/>
+          <line x1="50" y1="80" x2="100" y2="80" stroke="#94a3b8"/>
+          <rect x="100" y="68" width="110" height="24" fill="#a78bfa55" stroke="#a78bfa"/>
+          <line x1="155" y1="68" x2="155" y2="92" stroke="#e2e8f0" stroke-width="2"/>
+          <line x1="210" y1="80" x2="260" y2="80" stroke="#94a3b8"/>
+          <circle cx="275" cy="80" r="3" fill="#f87171"/>
+          <text x="35" y="44" fill="#94a3b8" font-size="9">A</text>
+          <text x="35" y="84" fill="#94a3b8" font-size="9">B</text>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Scatter -->
+    <div class="test" style="margin-bottom:16px">
+      <h2>Диаграмма рассеяния <span class="tag">plt.scatter / sns.scatterplot</span></h2>
+      <p class="sub">Связь двух числовых переменных: направление, форма, выбросы, кластеры.</p>
+      <pre>plt.<span class="f">scatter</span>(df[<span class="s">'area'</span>], df[<span class="s">'price'</span>], alpha=<span class="n">0.5</span>)
+plt.<span class="f">xlabel</span>(<span class="s">'Площадь'</span>); plt.<span class="f">ylabel</span>(<span class="s">'Цена'</span>)
+plt.<span class="f">show</span>()
+
+<span class="c"># с цветом по категории и линией тренда</span>
+sns.<span class="f">scatterplot</span>(data=df, x=<span class="s">'area'</span>, y=<span class="s">'price'</span>, hue=<span class="s">'city_name'</span>)
+sns.<span class="f">regplot</span>(data=df, x=<span class="s">'area'</span>, y=<span class="s">'price'</span>, scatter=<span class="k">False</span>)</pre>
+      <div class="svg-wrap">
+        <svg viewBox="0 0 320 120" width="320">
+          <rect x="35" y="10" width="265" height="90" fill="#0f172a" stroke="#334155"/>
+          <g fill="#38bdf8">
+            <circle cx="55" cy="85" r="3"/><circle cx="75" cy="78" r="3"/>
+            <circle cx="95" cy="72" r="3"/><circle cx="110" cy="65" r="3"/>
+            <circle cx="130" cy="60" r="3"/><circle cx="150" cy="52" r="3"/>
+            <circle cx="170" cy="48" r="3"/><circle cx="190" cy="40" r="3"/>
+            <circle cx="210" cy="35" r="3"/><circle cx="230" cy="30" r="3"/>
+            <circle cx="250" cy="25" r="3"/><circle cx="270" cy="20" r="3"/>
+            <circle cx="120" cy="50" r="3"/><circle cx="200" cy="55" r="3"/>
+          </g>
+          <line x1="45" y1="88" x2="285" y2="18" stroke="#f87171" stroke-dasharray="4 3" stroke-width="1.5"/>
+          <line x1="35" y1="100" x2="300" y2="100" stroke="#94a3b8"/>
+          <text x="165" y="115" fill="#94a3b8" font-size="9" text-anchor="middle">area</text>
+        </svg>
+      </div>
+    </div>
+<!-- Pairplot -->
+<div class="test" style="margin-bottom:16px">
+  <h2>Матрица попарных графиков <span class="tag">sns.pairplot</span></h2>
+  <p class="sub">Быстрый обзор всех попарных связей и распределений.</p>
+  <pre>cols = [<span class="s">'map_quality'</span>, <span class="s">'landmarks_n'</span>, <span class="s">'rent_cost'</span>]
+sns.<span class="f">pairplot</span>(df[cols])
+plt.<span class="f">show</span>()
+
+<span class="c"># с цветом по категории</span>
+sns.<span class="f">pairplot</span>(df[cols + [<span class="s">'location'</span>]], hue=<span class="s">'location'</span>)</pre>
+
+  <div class="svg-wrap">
+    <svg viewBox="0 0 360 300" width="360" height="300" font-family="system-ui, sans-serif">
+      <!-- фон -->
+      <rect x="0" y="0" width="360" height="300" fill="#0f172a"/>
+
+      <!-- поле 3×3: x 60..300, y 30..270, шаг 80 -->
+      <g stroke="#334155" stroke-width="1">
+        <line x1="60"  y1="30"  x2="300" y2="30"/>
+        <line x1="60"  y1="110" x2="300" y2="110"/>
+        <line x1="60"  y1="190" x2="300" y2="190"/>
+        <line x1="60"  y1="270" x2="300" y2="270"/>
+
+        <line x1="60"  y1="30" x2="60"  y2="270"/>
+        <line x1="140" y1="30" x2="140" y2="270"/>
+        <line x1="220" y1="30" x2="220" y2="270"/>
+        <line x1="300" y1="30" x2="300" y2="270"/>
+      </g>
+
+      <!-- ================= ДИАГОНАЛЬ: ГИСТОГРАММЫ ================= -->
+      <!-- (1,1) map_quality -->
+      <g fill="#38bdf8" opacity="0.9">
+        <rect x="72"  y="96" width="6" height="14"/>
+        <rect x="80"  y="84" width="6" height="26"/>
+        <rect x="88"  y="70" width="6" height="40"/>
+        <rect x="96"  y="62" width="6" height="48"/>
+        <rect x="104" y="76" width="6" height="34"/>
+        <rect x="112" y="88" width="6" height="22"/>
+        <rect x="120" y="100" width="6" height="10"/>
+      </g>
+
+      <!-- (2,2) landmarks_n -->
+      <g fill="#a78bfa" opacity="0.9">
+        <rect x="152" y="176" width="6" height="14"/>
+        <rect x="160" y="164" width="6" height="26"/>
+        <rect x="168" y="150" width="6" height="40"/>
+        <rect x="176" y="142" width="6" height="48"/>
+        <rect x="184" y="156" width="6" height="34"/>
+        <rect x="192" y="168" width="6" height="22"/>
+        <rect x="200" y="180" width="6" height="10"/>
+      </g>
+
+      <!-- (3,3) rent_cost -->
+      <g fill="#34d399" opacity="0.9">
+        <rect x="232" y="256" width="6" height="14"/>
+        <rect x="240" y="244" width="6" height="26"/>
+        <rect x="248" y="230" width="6" height="40"/>
+        <rect x="256" y="222" width="6" height="48"/>
+        <rect x="264" y="236" width="6" height="34"/>
+        <rect x="272" y="248" width="6" height="22"/>
+        <rect x="280" y="260" width="6" height="10"/>
+      </g>
+
+      <!-- ================= ВНЕ ДИАГОНАЛИ: SCATTER (ОБЛАКА) ================= -->
+      <!-- (1,2) map_quality vs landmarks_n — строго в x 140..220, y 30..110 -->
+      <g fill="#38bdf8" opacity="0.85">
+        <circle cx="148" cy="58" r="1.8"/><circle cx="156" cy="72" r="1.8"/>
+        <circle cx="164" cy="48" r="1.8"/><circle cx="172" cy="88" r="1.8"/>
+        <circle cx="180" cy="64" r="1.8"/><circle cx="188" cy="96" r="1.8"/>
+        <circle cx="196" cy="52" r="1.8"/><circle cx="204" cy="78" r="1.8"/>
+        <circle cx="212" cy="102" r="1.8"/><circle cx="160" cy="100" r="1.8"/>
+      </g>
+      <!-- (1,3) map_quality vs rent_cost — строго в x 220..300, y 30..110 -->
+      <g fill="#38bdf8" opacity="0.85">
+        <circle cx="228" cy="62" r="1.8"/><circle cx="236" cy="44" r="1.8"/>
+        <circle cx="244" cy="86" r="1.8"/><circle cx="252" cy="54" r="1.8"/>
+        <circle cx="260" cy="98" r="1.8"/><circle cx="268" cy="70" r="1.8"/>
+        <circle cx="276" cy="40" r="1.8"/><circle cx="284" cy="82" r="1.8"/>
+        <circle cx="292" cy="60" r="1.8"/><circle cx="240" cy="102" r="1.8"/>
+      </g>
+
+      <!-- (2,1) landmarks_n vs map_quality — строго в x 60..140, y 110..190 -->
+      <g fill="#a78bfa" opacity="0.85">
+        <circle cx="68"  cy="138" r="1.8"/><circle cx="76"  cy="156" r="1.8"/>
+        <circle cx="84"  cy="128" r="1.8"/><circle cx="92"  cy="172" r="1.8"/>
+        <circle cx="100" cy="146" r="1.8"/><circle cx="108" cy="180" r="1.8"/>
+        <circle cx="116" cy="132" r="1.8"/><circle cx="124" cy="164" r="1.8"/>
+        <circle cx="132" cy="184" r="1.8"/><circle cx="80"  cy="184" r="1.8"/>
+      </g>
+      <!-- (2,3) landmarks_n vs rent_cost — строго в x 220..300, y 110..190 -->
+      <g fill="#a78bfa" opacity="0.85">
+        <circle cx="228" cy="142" r="1.8"/><circle cx="236" cy="124" r="1.8"/>
+        <circle cx="244" cy="166" r="1.8"/><circle cx="252" cy="134" r="1.8"/>
+        <circle cx="260" cy="178" r="1.8"/><circle cx="268" cy="150" r="1.8"/>
+        <circle cx="276" cy="120" r="1.8"/><circle cx="284" cy="162" r="1.8"/>
+        <circle cx="292" cy="140" r="1.8"/><circle cx="240" cy="182" r="1.8"/>
+      </g>
+
+      <!-- (3,1) rent_cost vs map_quality — строго в x 60..140, y 190..270 -->
+      <g fill="#34d399" opacity="0.85">
+        <circle cx="68"  cy="218" r="1.8"/><circle cx="76"  cy="236" r="1.8"/>
+        <circle cx="84"  cy="208" r="1.8"/><circle cx="92"  cy="252" r="1.8"/>
+        <circle cx="100" cy="226" r="1.8"/><circle cx="108" cy="260" r="1.8"/>
+        <circle cx="116" cy="212" r="1.8"/><circle cx="124" cy="244" r="1.8"/>
+        <circle cx="132" cy="264" r="1.8"/><circle cx="80"  cy="264" r="1.8"/>
+      </g>
+      <!-- (3,2) rent_cost vs landmarks_n — строго в x 140..220, y 190..270 -->
+      <g fill="#34d399" opacity="0.85">
+        <circle cx="148" cy="222" r="1.8"/><circle cx="156" cy="204" r="1.8"/>
+        <circle cx="164" cy="246" r="1.8"/><circle cx="172" cy="214" r="1.8"/>
+        <circle cx="180" cy="258" r="1.8"/><circle cx="188" cy="230" r="1.8"/>
+        <circle cx="196" cy="200" r="1.8"/><circle cx="204" cy="242" r="1.8"/>
+        <circle cx="212" cy="220" r="1.8"/><circle cx="160" cy="262" r="1.8"/>
+      </g>
+
+      <!-- подписи осей -->
+      <g fill="#94a3b8" font-size="9">
+        <text x="100" y="286" text-anchor="middle">map_quality</text>
+        <text x="180" y="286" text-anchor="middle">landmarks_n</text>
+        <text x="260" y="286" text-anchor="middle">rent_cost</text>
+
+        <text x="52" y="52"  text-anchor="end">map_quality</text>
+        <text x="52" y="132" text-anchor="end">landmarks_n</text>
+        <text x="52" y="212" text-anchor="end">rent_cost</text>
+      </g>
+    </svg>
+  </div>
+</div>
+
+    <!-- Heatmap -->
+    <div class="test" style="margin-bottom:16px">
+      <h2>Тепловая карта корреляций <span class="tag">sns.heatmap</span></h2>
+      <p class="sub">Все парные корреляции сразу, с числами и цветом.</p>
+      <pre>corr = df[[<span class="s">'map_quality'</span>, <span class="s">'landmarks_n'</span>, <span class="s">'rent_cost'</span>, <span class="s">'route_rating'</span>]].<span class="f">corr</span>()
+plt.<span class="f">figure</span>(figsize=(<span class="n">7</span>,<span class="n">5</span>))
+sns.<span class="f">heatmap</span>(corr, annot=<span class="k">True</span>, cmap=<span class="s">'coolwarm'</span>, vmin=-<span class="n">1</span>, vmax=<span class="n">1</span>, fmt=<span class="s">'.2f'</span>)
+plt.<span class="f">show</span>()</pre>
+      <div class="svg-wrap">
+        <svg viewBox="0 0 240 140" width="240">
+          <rect x="10" y="10" width="220" height="120" fill="#0f172a" stroke="#334155"/>
+          <g font-size="8" fill="#e2e8f0" text-anchor="middle">
+            <rect x="30" y="20" width="45" height="30" fill="#ef4444" opacity="0.7"/><text x="52" y="38">1.00</text>
+            <rect x="75" y="20" width="45" height="30" fill="#3b82f6" opacity="0.5"/><text x="97" y="38">-0.3</text>
+            <rect x="120" y="20" width="45" height="30" fill="#22c55e" opacity="0.7"/><text x="142" y="38">0.7</text>
+            <rect x="30" y="50" width="45" height="30" fill="#3b82f6" opacity="0.5"/><text x="52" y="68">-0.3</text>
+            <rect x="75" y="50" width="45" height="30" fill="#ef4444" opacity="0.7"/><text x="97" y="68">1.00</text>
+            <rect x="120" y="50" width="45" height="30" fill="#f59e0b" opacity="0.6"/><text x="142" y="68">0.4</text>
+            <rect x="30" y="80" width="45" height="30" fill="#22c55e" opacity="0.7"/><text x="52" y="98">0.7</text>
+            <rect x="75" y="80" width="45" height="30" fill="#f59e0b" opacity="0.6"/><text x="97" y="98">0.4</text>
+            <rect x="120" y="80" width="45" height="30" fill="#ef4444" opacity="0.7"/><text x="142" y="98">1.00</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Barplot -->
+    <div class="test" style="margin-bottom:16px">
+      <h2>Столбчатая диаграмма <span class="tag">sns.barplot / plt.bar</span></h2>
+      <p class="sub">Средние по категориям (barplot сам считает среднее и доверительный интервал).</p>
+      <pre>sns.<span class="f">barplot</span>(data=df, x=<span class="s">'educ_text'</span>, y=<span class="s">'wage'</span>)
+plt.<span class="f">xticks</span>(rotation=<span class="n">45</span>); plt.<span class="f">show</span>()
+
+<span class="c"># явно посчитанное среднее</span>
+means = df.<span class="f">groupby</span>(<span class="s">'educ_text'</span>)[<span class="s">'wage'</span>].<span class="f">mean</span>()
+plt.<span class="f">bar</span>(means.index, means.values)
+plt.<span class="f">show</span>()</pre>
+      <div class="svg-wrap">
+        <svg viewBox="0 0 320 120" width="320">
+          <rect x="35" y="10" width="265" height="90" fill="#0f172a" stroke="#334155"/>
+          <g fill="#38bdf8">
+            <rect x="55" y="60" width="30" height="40"/>
+            <rect x="105" y="45" width="30" height="55"/>
+            <rect x="155" y="30" width="30" height="70"/>
+            <rect x="205" y="20" width="30" height="80"/>
+          </g>
+          <line x1="35" y1="100" x2="300" y2="100" stroke="#94a3b8"/>
+          <text x="70" y="114" fill="#94a3b8" font-size="8">A</text>
+          <text x="120" y="114" fill="#94a3b8" font-size="8">B</text>
+          <text x="170" y="114" fill="#94a3b8" font-size="8">C</text>
+          <text x="220" y="114" fill="#94a3b8" font-size="8">D</text>
+        </svg>
+      </div>
+    </div>
+
+    <!-- QQ-plot -->
+    <div class="test" style="margin-bottom:16px">
+      <h2>QQ-plot <span class="tag">stats.probplot</span></h2>
+      <p class="sub">Проверка нормальности: точки должны лежать на прямой.</p>
+      <pre><span class="k">import</span> scipy.stats <span class="k">as</span> stats
+stats.<span class="f">probplot</span>(df[<span class="s">'wage'</span>], dist=<span class="s">'norm'</span>, plot=plt)
+plt.<span class="f">show</span>()</pre>
+      <div class="svg-wrap">
+        <svg viewBox="0 0 320 120" width="320">
+          <rect x="35" y="10" width="265" height="90" fill="#0f172a" stroke="#334155"/>
+          <line x1="50" y1="90" x2="285" y2="20" stroke="#f87171" stroke-width="1.5"/>
+          <g fill="#38bdf8">
+            <circle cx="60" cy="85" r="2.5"/><circle cx="85" cy="80" r="2.5"/>
+            <circle cx="110" cy="72" r="2.5"/><circle cx="135" cy="65" r="2.5"/>
+            <circle cx="160" cy="58" r="2.5"/><circle cx="185" cy="50" r="2.5"/>
+            <circle cx="210" cy="42" r="2.5"/><circle cx="235" cy="35" r="2.5"/>
+            <circle cx="260" cy="28" r="2.5"/>
+          </g>
+          <line x1="35" y1="100" x2="300" y2="100" stroke="#94a3b8"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Lineplot -->
+    <div class="test">
+      <h2>Линейный график <span class="tag">plt.plot / sns.lineplot</span></h2>
+      <p class="sub">Динамика во времени или зависимость по упорядоченной оси.</p>
+      <pre>plt.<span class="f">plot</span>(df[<span class="s">'year'</span>], df[<span class="s">'price'</span>], marker=<span class="s">'o'</span>)
+plt.<span class="f">xlabel</span>(<span class="s">'Год'</span>); plt.<span class="f">ylabel</span>(<span class="s">'Цена'</span>); plt.<span class="f">show</span>()
+
+sns.<span class="f">lineplot</span>(data=df, x=<span class="s">'year'</span>, y=<span class="s">'price'</span>, hue=<span class="s">'city'</span>)</pre>
+      <div class="svg-wrap">
+        <svg viewBox="0 0 320 120" width="320">
+          <rect x="35" y="10" width="265" height="90" fill="#0f172a" stroke="#334155"/>
+          <polyline points="50,85 95,75 140,60 185,62 230,40 280,25"
+                    fill="none" stroke="#38bdf8" stroke-width="2"/>
+          <g fill="#38bdf8">
+            <circle cx="50" cy="85" r="3"/><circle cx="95" cy="75" r="3"/>
+            <circle cx="140" cy="60" r="3"/><circle cx="185" cy="62" r="3"/>
+            <circle cx="230" cy="40" r="3"/><circle cx="280" cy="25" r="3"/>
+          </g>
+          <line x1="35" y1="100" x2="300" y2="100" stroke="#94a3b8"/>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MODELS ============ -->
+  <section class="decision" id="models">
+    <h2>Модели (регрессия)</h2>
+    <p class="sub" style="color:var(--muted); font-size:13px; margin-top:0">
+      Две библиотеки: <b>statsmodels</b> — для статистического вывода (t, p, R², AIC), <b>sklearn</b> — для предсказания и ML-пайплайнов.
+    </p>
+
+    <!-- OLS -->
+    <div class="test" style="margin-bottom:16px">
+      <h2>Линейная регрессия — statsmodels OLS <span class="tag">smf.ols</span></h2>
+      <p class="sub">Обычный метод наименьших квадратов. Даёт коэффициенты, t-статистики, p-value, R², F-тест, AIC/BIC.</p>
+      <div class="grid">
+        <div class="block">
+          <h3>Условия (Гаусса–Маркова)</h3>
+          <ul>
+            <li><span class="badge b-req">обязательно</span> линейность по параметрам.</li>
+            <li><span class="badge b-req">обязательно</span> $E[\varepsilon]=0$, гомоскедастичность.</li>
+            <li><span class="badge b-req">обязательно</span> нет автокорреляции ошибок.</li>
+            <li><span class="badge b-req">обязательно</span> $X$ полного ранга (нет мультиколлинеарности).</li>
+            <li><span class="badge b-opt">желательно</span> нормальность ошибок — для точных t/p.</li>
+          </ul>
+        </div>
+        <div class="block">
+          <h3>Интерпретация</h3>
+          <ul>
+            <li><code>coef</code> — на сколько изменится y при росте x на 1.</li>
+            <li><code>t = coef / std err</code>, <code>p</code> — значимость.</li>
+            <li><code>R²</code> — доля объяснённой дисперсии; <code>Adj. R²</code> — штраф за признаки.</li>
+            <li><code>AIC/BIC</code> — сравнение моделей (меньше — лучше).</li>
+          </ul>
+        </div>
+      </div>
+      <pre><span class="k">import</span> statsmodels.formula.api <span class="k">as</span> smf
+<span class="k">import</span> statsmodels.api <span class="k">as</span> sm
+
+m1 = smf.<span class="f">ols</span>(<span class="s">'route_rating ~ map_quality'</span>, df).<span class="f">fit</span>()
+m2 = smf.<span class="f">ols</span>(<span class="s">'route_rating ~ map_quality + landmarks_n'</span>, df).<span class="f">fit</span>()
+m3 = smf.<span class="f">ols</span>(<span class="s">'route_rating ~ map_quality + landmarks_n + rent_cost'</span>, df).<span class="f">fit</span>()
+
+<span class="f">print</span>(m2.<span class="f">summary</span>())   <span class="c"># полный вывод: coef, t, p, R², F, AIC</span>
+<span class="f">print</span>(m2.<span class="f">params</span>)        <span class="c"># только коэффициенты</span>
+<span class="f">print</span>(m2.<span class="f">pvalues</span>)       <span class="c"># только p-value</span>
+<span class="f">print</span>(m2.rsquared, m2.rsquared_adj, m2.aic)
+
+<span class="c"># устойчивые SE (если гетероскедастичность)</span>
+m2_rob = m2.<span class="f">get_robustcov_results</span>(cov_type=<span class="s">'HC3'</span>)
+<span class="f">print</span>(m2_rob.<span class="f">summary</span>())
+
+<span class="c"># предсказание</span>
+df[<span class="s">'pred'</span>] = m2.<span class="f">predict</span>(df)</pre>
+    </div>
+
+    <!-- sklearn -->
+    <div class="test" style="margin-bottom:16px">
+      <h2>Линейная регрессия — sklearn <span class="tag">LinearRegression</span></h2>
+      <p class="sub">Быстро, удобно для пайплайнов и кросс-валидации. Но <b>нет t/p</b> — только коэффициенты и R².</p>
+      <div class="grid">
+        <div class="block">
+          <h3>Условия</h3>
+          <ul>
+            <li><span class="badge b-req">обязательно</span> $X$ — 2D-массив <code>(n_samples, n_features)</code>.</li>
+            <li><span class="badge b-req">обязательно</span> нет пропусков (иначе <code>SimpleImputer</code>).</li>
+            <li><span class="badge b-opt">желательно</span> масштабировать признаки (для Ridge/Lasso — обязательно).</li>
+          </ul>
+        </div>
+        <div class="block">
+          <h3>Что даёт</h3>
+          <ul>
+            <li><code>intercept_</code>, <code>coef_</code> — b₀ и b₁…bₖ.</li>
+            <li><code>.score(X,y)</code> = R².</li>
+            <li>Метрики: <code>mean_squared_error</code>, <code>mean_absolute_error</code>.</li>
+            <li>Кросс-валидация: <code>cross_val_score</code>.</li>
+          </ul>
+        </div>
+      </div>
+      <pre><span class="k">from</span> sklearn.linear_model <span class="k">import</span> LinearRegression, Ridge, Lasso
+<span class="k">from</span> sklearn.metrics <span class="k">import</span> mean_squared_error, r2_score
+<span class="k">from</span> sklearn.model_selection <span class="k">import</span> cross_val_score
+
+X = df[[<span class="s">'map_quality'</span>, <span class="s">'landmarks_n'</span>, <span class="s">'rent_cost'</span>]]
+y = df[<span class="s">'route_rating'</span>]
+
+lr = <span class="f">LinearRegression</span>().<span class="f">fit</span>(X, y)
+<span class="f">print</span>(<span class="s">'b0 ='</span>, lr.intercept_, <span class="s">'b ='</span>, lr.coef_)
+<span class="f">print</span>(<span class="s">'R2 ='</span>, lr.<span class="f">score</span>(X, y))
+pred = lr.<span class="f">predict</span>(X)
+<span class="f">print</span>(<span class="s">'RMSE ='</span>, mean_squared_error(y, pred, squared=<span class="k">False</span>)**<span class="n">0.5</span>)
+
+<span class="c"># кросс-валидация</span>
+<span class="f">print</span>(cross_val_score(lr, X, y, cv=<span class="n">5</span>, scoring=<span class="s">'r2'</span>).<span class="f">mean</span>())</pre>
+    </div>
+
+    <!-- Ridge/Lasso -->
+    <div class="test" style="margin-bottom:16px">
+      <h2>Регуляризация: Ridge и Lasso <span class="tag">Ridge / Lasso</span></h2>
+      <p class="sub">Борьба с мультиколлинеарностью и переобучением. Ridge — L2 (сжимает коэффициенты), Lasso — L1 (зануляет часть).</p>
+      <pre><span class="k">from</span> sklearn.linear_model <span class="k">import</span> Ridge, Lasso, RidgeCV
+
+ridge = <span class="f">Ridge</span>(alpha=<span class="n">1.0</span>).<span class="f">fit</span>(X, y)
+lasso = <span class="f">Lasso</span>(alpha=<span class="n">0.1</span>).<span class="f">fit</span>(X, y)
+<span class="f">print</span>(ridge.coef_, lasso.coef_)
+
+<span class="c"># подбор alpha по кросс-валидации</span>
+rcv = <span class="f">RidgeCV</span>(alphas=[<span class="n">0.01</span>, <span class="n">0.1</span>, <span class="n">1</span>, <span class="n">10</span>]).<span class="f">fit</span>(X, y)
+<span class="f">print</span>(<span class="s">'best alpha ='</span>, rcv.alpha_)</pre>
+      <div class="note">Alpha ↑ → сильнее сжатие коэффициентов. Стандартизуйте X перед Ridge/Lasso (<code>StandardScaler</code>).</div>
+    </div>
+
+    <!-- Logit -->
+    <div class="test" style="margin-bottom:16px">
+      <h2>Логистическая регрессия <span class="tag">statsmodels Logit / sklearn LogisticRegression</span></h2>
+      <p class="sub">Бинарная классификация: предсказывает вероятность класса. H₀: βⱼ = 0.</p>
+      <div class="grid">
+        <div class="block">
+          <h3>statsmodels — для вывода</h3>
+          <ul>
+            <li><code>smf.logit('y ~ x1 + x2', df).fit()</code>.</li>
+            <li>Даёт coef, z, p, псевдо-R² (McFadden).</li>
+            <li>Интерпретация: exp(coef) = odds ratio.</li>
+          </ul>
+        </div>
+        <div class="block">
+          <h3>sklearn — для предсказания</h3>
+          <ul>
+            <li><code>LogisticRegression()</code>.</li>
+            <li>Метрики: <code>accuracy_score</code>, <code>roc_auc_score</code>, <code>classification_report</code>.</li>
+            <li>Параметр <code>C</code> — обратная регуляризация.</li>
+          </ul>
+        </div>
+      </div>
+      <pre><span class="c"># statsmodels</span>
+<span class="k">import</span> statsmodels.formula.api <span class="k">as</span> smf
+logit = smf.<span class="f">logit</span>(<span class="s">'smoker ~ age + wage'</span>, df).<span class="f">fit</span>()
+<span class="f">print</span>(logit.<span class="f">summary</span>())
+<span class="f">print</span>(<span class="s">'odds ratio:'</span>, np.<span class="f">exp</span>(logit.<span class="f">params</span>))
+
+<span class="c"># sklearn</span>
+<span class="k">from</span> sklearn.linear_model <span class="k">import</span> LogisticRegression
+<span class="k">from</span> sklearn.metrics <span class="k">import</span> accuracy_score, roc_auc_score
+
+clf = <span class="f">LogisticRegression</span>(max_iter=<span class="n">1000</span>).<span class="f">fit</span>(X_train, y_train)
+pred = clf.<span class="f">predict</span>(X_test)
+<span class="f">print</span>(<span class="s">'accuracy ='</span>, <span class="f">accuracy_score</span>(y_test, pred))
+<span class="f">print</span>(<span class="s">'AUC ='</span>, <span class="f">roc_auc_score</span>(y_test, clf.<span class="f">predict_proba</span>(X_test)[:,<span class="n">1</span>]))</pre>
+    </div>
+
+    <!-- Diagnostics & metrics -->
+    <div class="test">
+      <h2>Диагностика и метрики регрессии</h2>
+      <p class="sub">Проверка условий и качества модели.</p>
+      <div class="grid">
+        <div class="block">
+          <h3>Диагностика</h3>
+          <ul>
+            <li><b>Мультиколлинеарность:</b> <code>variance_inflation_factor</code> (VIF &gt; 10 — плохо).</li>
+            <li><b>Гетероскедастичность:</b> <code>statsmodels.stats.diagnostic.het_breuschpagan</code>.</li>
+            <li><b>Автокорреляция:</b> <code>statsmodels.stats.stattools.durbin_watson</code> (≈2 — ок).</li>
+            <li><b>Нормальность остатков:</b> <code>shapiro(resid)</code>, QQ-plot.</li>
+            <li><b>Выбросы:</b> <code>OLSInfluence(m).summary_frame()</code> (Cook's D).</li>
+          </ul>
+        </div>
+        <div class="block">
+          <h3>Метрики</h3>
+          <ul>
+            <li><code>R²</code>, <code>Adj. R²</code> — доля объяснённой дисперсии.</li>
+            <li><code>RMSE</code>, <code>MAE</code> — ошибка в единицах y.</li>
+            <li><code>AIC</code>, <code>BIC</code> — сравнение моделей (меньше — лучше).</li>
+            <li><code>F-statistic</code> — значимость модели целиком.</li>
+            <li>Кросс-валидация: <code>cross_val_score</code>.</li>
+          </ul>
+        </div>
+      </div>
+      <pre><span class="k">from</span> statsmodels.stats.outliers_influence <span class="k">import</span> variance_inflation_factor
+<span class="k">from</span> statsmodels.stats.diagnostic <span class="k">import</span> het_breuschpagan
+<span class="k">from</span> statsmodels.stats.stattools <span class="k">import</span> durbin_watson
+
+<span class="c"># VIF</span>
+Xc = sm.<span class="f">add_constant</span>(X)
+vif = pd.<span class="f">DataFrame</span>({<span class="s">'var'</span>: Xc.columns,
+                    <span class="s">'VIF'</span>: [<span class="f">variance_inflation_factor</span>(Xc.values, i)
+                            <span class="k">for</span> i <span class="k">in</span> <span class="f">range</span>(Xc.shape[<span class="n">1</span>])]})
+<span class="f">print</span>(vif)
+
+<span class="c"># Breusch-Pagan (H0: гомоскедастичность)</span>
+bp = <span class="f">het_breuschpagan</span>(m.resid, m.model.exog)
+<span class="f">print</span>(<span class="s">'BP p-value ='</span>, bp[<span class="n">1</span>])   <span class="c"># p &lt; 0.05 → гетероскедастичность</span>
+
+<span class="c"># Durbin-Watson (≈2 — нет автокорреляции)</span>
+<span class="f">print</span>(<span class="s">'DW ='</span>, <span class="f">durbin_watson</span>(m.resid))
+
+<span class="c"># Cook's distance</span>
+infl = m.<span class="f">get_influence</span>()
+<span class="f">print</span>(infl.summary_frame().<span class="f">sort_values</span>(<span class="s">'cooks_d'</span>, ascending=<span class="k">False</span>).<span class="f">head</span>())</pre>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  Шпаргалка DANO · scipy.stats · statsmodels · sklearn · matplotlib / seaborn
+</footer>
+
+</body>
+</html>
